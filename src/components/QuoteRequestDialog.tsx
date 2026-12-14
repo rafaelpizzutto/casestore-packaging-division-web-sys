@@ -219,9 +219,12 @@ const QuoteRequestDialog = ({ open, onOpenChange, productTitle = "", productCate
       ].join('');
 
       // Save to database
-      const { data: insertedQuote, error: dbError } = await supabase
+      // The id is made here: visitors may insert a request but not read it back, so asking for the row fails.
+      const insertedQuote = { id: crypto.randomUUID() };
+      const { error: dbError } = await supabase
         .from('pkgweb_quote_requests')
         .insert({
+          id: insertedQuote.id,
           name: formData.contactName,
           email: formData.email,
           company: formData.companyName || null,
@@ -229,9 +232,7 @@ const QuoteRequestDialog = ({ open, onOpenChange, productTitle = "", productCate
           product_interest: productInterest,
           estimated_quantity: estimatedQuantity,
           message: message,
-        })
-        .select('id')
-        .single();
+        });
 
       if (dbError) throw dbError;
 
